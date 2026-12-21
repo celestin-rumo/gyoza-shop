@@ -14,7 +14,10 @@ name: gyoza-shop-e2e
 
 services:
   traefik:
-    image: traefik:v3.1
+    # v3.6 at least: up to v3.5 Traefik's Docker provider speaks API 1.24, which Docker 29 (the
+    # engine of GitHub's current runners) refuses — no router is created and every request
+    # gets Traefik's own "404 page not found".
+    image: traefik:v3.6
     command:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
