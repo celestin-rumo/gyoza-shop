@@ -36,6 +36,8 @@ services:
       DB_PASSWORD: gyoza
       ADMIN_EMAIL: admin@gyoza.local
       ADMIN_PASSWORD: changeme
+      # Print every SQL statement: useful here, off everywhere else.
+      SHOW_SQL: "true"
 
     depends_on:
       database:

@@ -13,10 +13,12 @@ FROM node:26-slim AS runtime
 WORKDIR /app
 
 ENV NODE_ENV=production
+# The server shares a small machine with other sites: keep its heap small.
+# The container limit in the compose files is the hard ceiling.
+ENV NODE_OPTIONS=--max-old-space-size=192
 
-COPY --from=build /app/package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
-
+# No npm install here: the Angular build bundles every dependency the SSR server loads
+# (express, @angular/ssr...) into dist/frontend/server, so node_modules is dead weight.
 COPY --from=build --chown=node:node /app/dist/frontend ./dist/frontend
 
 EXPOSE 4000
