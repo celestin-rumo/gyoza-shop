@@ -91,7 +91,9 @@ jobs:
         shell: bash
         run: |
           cd "${{ env.DEPLOY_PATH }}"
-          docker compose \
+          # One image at a time: the server is small and shared, and unpacking several
+          # images at once has starved the sites already running on it.
+          COMPOSE_PARALLEL_LIMIT=1 docker compose \
             -f "${{ env.COMPOSE_PROD_FILE }}" \
             pull "${{ env.FRONT_SERVICE_NAME }}" "${{ env.BACKEND_SERVICE_NAME }}" "${{ env.DATABASE_SERVICE_NAME }}"
 
@@ -126,6 +128,12 @@ jobs:
           docker compose \
             -f "${{ env.COMPOSE_PROD_FILE }}" \
             up -d "${{ env.FRONT_SERVICE_NAME }}" "${{ env.BACKEND_SERVICE_NAME }}" "${{ env.DATABASE_SERVICE_NAME }}"
+
+      # Each deploy leaves the previous images behind, untagged. Only those are
+      # removed: never a volume, never an image another project still uses.
+      - name: Remove superseded images
+        shell: bash
+        run: docker image prune -f
 
   deploy-staging:
     # Fires for pushes to dev (built with the moving "staging" image tag), or
@@ -196,7 +204,9 @@ jobs:
         shell: bash
         run: |
           cd "${{ env.STAGING_DEPLOY_PATH }}"
-          docker compose \
+          # One image at a time: the server is small and shared, and unpacking several
+          # images at once has starved the sites already running on it.
+          COMPOSE_PARALLEL_LIMIT=1 docker compose \
             -f "${{ env.COMPOSE_STAGING_FILE }}" \
             pull "${{ env.FRONT_SERVICE_NAME }}" "${{ env.BACKEND_SERVICE_NAME }}" "${{ env.DATABASE_SERVICE_NAME }}"
 
@@ -231,3 +241,9 @@ jobs:
           docker compose \
             -f "${{ env.COMPOSE_STAGING_FILE }}" \
             up -d "${{ env.FRONT_SERVICE_NAME }}" "${{ env.BACKEND_SERVICE_NAME }}" "${{ env.DATABASE_SERVICE_NAME }}"
+
+      # Each deploy leaves the previous images behind, untagged. Only those are
+      # removed: never a volume, never an image another project still uses.
+      - name: Remove superseded images
+        shell: bash
+        run: docker image prune -f
