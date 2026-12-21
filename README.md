@@ -100,6 +100,12 @@ cd e2e && npm ci && npx playwright install --with-deps chromium && npm test
 docker compose -f docker-compose.e2e.yml down -v   # à la fin
 ```
 
+## Sauvegardes et déploiement
+
+La base est sauvegardée chaque nuit et avant chaque déploiement, vérifiée à blanc, et peut être restaurée ou ramenée à une version antérieure depuis le workflow **Ops** : voir [docs/sauvegardes.md](docs/sauvegardes.md). Les scripts sont dans `scripts/ops/` ; seul `env.sh` est propre au projet.
+
+Une poussée sur `main` déploie la production, une poussée sur `dev` la recette (`.github/workflows/deploy.yml`) : sauvegarde, démarrage, vérification que le site répond. Un tag de version construit ses images sans les déployer.
+
 ## État du projet
 
 Voir [releases-notes/](./releases-notes) pour le détail des versions.
