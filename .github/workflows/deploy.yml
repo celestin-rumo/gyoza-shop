@@ -24,6 +24,9 @@ jobs:
   deploy:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: [self-hosted, linux]
+    permissions:
+      contents: read
+      packages: read
 
     steps:
       - name: Checkout repository
@@ -72,6 +75,15 @@ jobs:
         shell: bash
         run: |
           install -Dm644 docker-compose.prod.yml "${{ env.DEPLOY_PATH }}/${{ env.COMPOSE_PROD_FILE }}"
+
+      # The images are private and the server keeps no registry login of its own:
+      # every deploy job on this shared runner logs in for itself (and logs out when done).
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull deployment images
         shell: bash
